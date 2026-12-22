@@ -19,8 +19,21 @@ function MODULE:PreEnable()
     }
 
     goldfish.actor.serialSettings = serial.Profile.PERSISTENCE
+    goldfish.actor._type = type
+    function type(v)
+        if istable(v) then
+            local mt = getmetatable(v)
+            if istable(mt) and mt.__actor_name then
+                return mt.__actor_name
+            end
+        end
+
+        return goldfish.actor._type(v)
+    end
+
 end
 
 function MODULE:PostDisable()
+    type = goldfish.actor._type
     goldfish.actor = nil
 end

@@ -13,12 +13,11 @@ function goldfish.actor.Define(name, baseClass)
     local prototype = {}
     prototype.static = {}
     prototype.static.BaseClassName = baseClass
-
     prototype.metatable = {
         __index = function(_, key)
             return goldfish.actor.registry[name][key]
         end,
-        MetaName = name
+        __actor_name = name
     }
 
     function prototype.static:New(...)
