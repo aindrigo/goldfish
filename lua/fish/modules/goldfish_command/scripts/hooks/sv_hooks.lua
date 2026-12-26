@@ -4,7 +4,7 @@ function MODULE.Hooks:PlayerSay( client, text )
     if text[1] ~= "/" then return end
 
     local commandName, flags, tokens = goldfish.command.GetTokensAndFlags( text )
-    realCommandName = goldfish.command.GetRealCommandName( commandName )
+    local realCommandName = goldfish.command.GetRealCommandName( commandName )
 
     local issue, problemToken = goldfish.command.VerifyTokensAndFlags( realCommandName, flags, tokens )
 
@@ -16,8 +16,10 @@ function MODULE.Hooks:PlayerSay( client, text )
     text = text:sub( #commandName, -1 )
 
     local command = goldfish.command.list[realCommandName]
-    local output = goldfish.command.Run( command, tokens, flags, text, client )
+    if command.adminOnly and not client:IsAdmin() then return end
+    if command.superAdminOnly and not client:IsSuperAdmin() then return end
 
+    local output = goldfish.command.Run( command, tokens, flags, text, client )
     if istable( output )then
         for i = 1, #output do
             client:ChatPrint( output[i] )
